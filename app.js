@@ -776,3 +776,200 @@ function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+(function initCookieConsent() {
+  const VELOURA_COOKIE_CONFIG = {
+    storageKey: "veloura_cookie_consent_v1",
+    maxAgeSeconds: 15552000,
+    revealDelayMs: 450
+  };
+
+  function getSavedConsent() {
+    try {
+      const raw = localStorage.getItem(VELOURA_COOKIE_CONFIG.storageKey);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    const match = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith(`${VELOURA_COOKIE_CONFIG.storageKey}=`));
+    if (!match) return null;
+    try {
+      return JSON.parse(decodeURIComponent(match.split("=")[1]));
+    } catch {
+      return null;
+    }
+  }
+
+  function saveConsent(prefs) {
+    const payload = {
+      essential: true,
+      analytics: Boolean(prefs.analytics),
+      marketing: Boolean(prefs.marketing),
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(VELOURA_COOKIE_CONFIG.storageKey, JSON.stringify(payload));
+    } catch {
+      document.cookie = `${VELOURA_COOKIE_CONFIG.storageKey}=${encodeURIComponent(JSON.stringify(payload))}; path=/; max-age=${VELOURA_COOKIE_CONFIG.maxAgeSeconds}; SameSite=Lax`;
+    }
+    window.dispatchEvent(new CustomEvent("veloura:cookie-consent-updated", { detail: payload }));
+    return payload;
+  }
+
+  function mountCookieUI() {
+    if (document.getElementById("cookieBanner")) return;
+
+    const markup = `
+      <aside class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie consent" aria-hidden="true">
+        <div class="cookie-banner__inner">
+          <div class="cookie-banner__copy">
+            <div class="cookie-banner__eyebrow">Privacy &amp; Cookies</div>
+            <p class="cookie-banner__text">
+              We use cookies to keep your shopping bag saved, measure site performance, and tailor your Veloura experience.
+            </p>
+          </div>
+          <div class="cookie-banner__actions">
+            <button type="button" class="cookie-btn cookie-btn--link" id="cookieManageBtn">Manage Preferences</button>
+            <button type="button" class="cookie-btn cookie-btn--outline" id="cookieRejectBtn">Reject Non-Essential</button>
+            <button type="button" class="cookie-btn cookie-btn--primary" id="cookieAcceptBtn">Accept All</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="cookie-modal" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" aria-hidden="true">
+        <div class="cookie-modal__dialog">
+          <div class="cookie-modal__header">
+            <h2 class="cookie-modal__title" id="cookieModalTitle">Cookie Preferences</h2>
+            <button type="button" class="cookie-modal__close" id="cookieCloseModal" aria-label="Close preferences">&times;</button>
+          </div>
+
+          <div class="cookie-option">
+            <div>
+              <p class="cookie-option__title">Strictly Necessary</p>
+              <p class="cookie-option__desc">Required for core site navigation, bag persistence, and security. Always active.</p>
+            </div>
+            <label class="cookie-switch" aria-label="Strictly necessary cookies always active">
+              <input type="checkbox" checked disabled>
+              <span class="cookie-switch__track"></span>
+            </label>
+          </div>
+
+          <div class="cookie-option">
+            <div>
+              <p class="cookie-option__title">Performance &amp; Analytics</p>
+              <p class="cookie-option__desc">Helps us understand which silhouettes and collections resonate most.</p>
+            </div>
+            <label class="cookie-switch" aria-label="Toggle performance and analytics cookies">
+              <input type="checkbox" id="cookieAnalyticsToggle">
+              <span class="cookie-switch__track"></span>
+            </label>
+          </div>
+
+          <div class="cookie-option">
+            <div>
+              <p class="cookie-option__title">Personalised Styling &amp; Marketing</p>
+              <p class="cookie-option__desc">Allows tailored lookbook highlights and new-drop notifications.</p>
+            </div>
+            <label class="cookie-switch" aria-label="Toggle personalised styling and marketing cookies">
+              <input type="checkbox" id="cookieMarketingToggle">
+              <span class="cookie-switch__track"></span>
+            </label>
+          </div>
+
+          <div class="cookie-modal__footer">
+            <button type="button" class="cookie-btn cookie-btn--outline" id="cookieSavePrefsBtn">Save Selection</button>
+            <button type="button" class="cookie-btn cookie-btn--primary" id="cookieModalAcceptAllBtn">Accept All</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML("beforeend", markup);
+
+    const banner = document.getElementById("cookieBanner");
+    const modal = document.getElementById("cookieModal");
+    const analyticsToggle = document.getElementById("cookieAnalyticsToggle");
+    const marketingToggle = document.getElementById("cookieMarketingToggle");
+    const closeModalBtn = document.getElementById("cookieCloseModal");
+    let previouslyFocused = null;
+
+    function showBanner() {
+      banner.classList.add("is-visible");
+      banner.setAttribute("aria-hidden", "false");
+    }
+
+    function hideBanner() {
+      banner.classList.remove("is-visible");
+      banner.setAttribute("aria-hidden", "true");
+    }
+
+    function openModal() {
+      previouslyFocused = document.activeElement;
+      const current = getSavedConsent();
+      analyticsToggle.checked = current ? current.analytics : true;
+      marketingToggle.checked = current ? current.marketing : false;
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      closeModalBtn.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      if (previouslyFocused && typeof previouslyFocused.focus === "function") {
+        previouslyFocused.focus();
+      }
+    }
+
+    window.openVelouraCookieSettings = openModal;
+
+    document.getElementById("cookieAcceptBtn").addEventListener("click", () => {
+      saveConsent({ analytics: true, marketing: true });
+      hideBanner();
+    });
+
+    document.getElementById("cookieRejectBtn").addEventListener("click", () => {
+      saveConsent({ analytics: false, marketing: false });
+      hideBanner();
+    });
+
+    document.getElementById("cookieManageBtn").addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+
+    document.getElementById("cookieSavePrefsBtn").addEventListener("click", () => {
+      saveConsent({
+        analytics: analyticsToggle.checked,
+        marketing: marketingToggle.checked
+      });
+      closeModal();
+      hideBanner();
+    });
+
+    document.getElementById("cookieModalAcceptAllBtn").addEventListener("click", () => {
+      saveConsent({ analytics: true, marketing: true });
+      closeModal();
+      hideBanner();
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+
+    if (!getSavedConsent()) {
+      requestAnimationFrame(() => {
+        setTimeout(showBanner, VELOURA_COOKIE_CONFIG.revealDelayMs);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountCookieUI);
+  } else {
+    mountCookieUI();
+  }
+})();
