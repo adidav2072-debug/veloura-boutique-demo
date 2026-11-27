@@ -788,6 +788,41 @@ select {
   display: none;
 }
 
+.floating-cookie-btn {
+  position: fixed;
+  right: 5.5rem;
+  bottom: 1.65rem;
+  z-index: 35;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--color-overlay);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.floating-cookie-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.floating-cookie-btn:hover {
+  background-color: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
+}
+
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -1115,9 +1150,9 @@ select {
   left: 0;
   right: 0;
   z-index: 9998;
-  background: var(--surface, #fcfaf8);
-  color: var(--text, #1a1817);
-  border-top: 1px solid var(--border, rgba(26, 24, 23, 0.12));
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-top: 1px solid var(--color-border);
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.06);
   padding: 1.15rem 1.5rem calc(1.15rem + env(safe-area-inset-bottom, 0px));
   transform: translateY(100%);
@@ -1152,7 +1187,7 @@ select {
   text-transform: uppercase;
   font-weight: 600;
   margin-bottom: 0.25rem;
-  color: var(--muted, #6e6763);
+  color: var(--color-ink-muted);
 }
 
 .cookie-banner__text {
@@ -1175,20 +1210,20 @@ select {
   text-transform: uppercase;
   padding: 0.75rem 1.25rem;
   cursor: pointer;
-  border: 1px solid var(--text, #1a1817);
+  border: 1px solid var(--color-ink);
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .cookie-btn:focus-visible,
 .cookie-modal__close:focus-visible,
 .cookie-switch input:focus-visible + .cookie-switch__track {
-  outline: 2px solid var(--text, #1a1817);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
 .cookie-btn--primary {
-  background: var(--text, #1a1817);
-  color: var(--surface, #fcfaf8);
+  background: var(--color-ink);
+  color: var(--color-surface);
 }
 
 .cookie-btn--primary:hover {
@@ -1197,17 +1232,17 @@ select {
 
 .cookie-btn--outline {
   background: transparent;
-  color: var(--text, #1a1817);
+  color: var(--color-ink);
 }
 
 .cookie-btn--outline:hover {
-  background: rgba(26, 24, 23, 0.05);
+  background: rgba(14, 14, 14, 0.05);
 }
 
 .cookie-btn--link {
   border: none;
   background: transparent;
-  color: var(--text, #1a1817);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
   padding: 0.5rem 0.4rem;
@@ -1217,7 +1252,7 @@ select {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: rgba(18, 16, 15, 0.48);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1233,13 +1268,13 @@ select {
 }
 
 .cookie-modal__dialog {
-  background: var(--surface, #fcfaf8);
-  color: var(--text, #1a1817);
+  background: var(--color-surface);
+  color: var(--color-ink);
   width: 100%;
   max-width: 500px;
   max-height: 90vh;
   overflow-y: auto;
-  border: 1px solid var(--border, rgba(26, 24, 23, 0.14));
+  border: 1px solid var(--color-border);
   padding: 1.75rem;
 }
 
@@ -1273,7 +1308,7 @@ select {
   align-items: flex-start;
   gap: 1rem;
   padding: 0.95rem 0;
-  border-top: 1px solid var(--border, rgba(26, 24, 23, 0.1));
+  border-top: 1px solid var(--color-border);
 }
 
 .cookie-option__title {
@@ -1286,7 +1321,7 @@ select {
 
 .cookie-option__desc {
   font-size: 0.8rem;
-  color: var(--muted, #6e6763);
+  color: var(--color-ink-muted);
   margin: 0;
   line-height: 1.45;
 }
@@ -1310,8 +1345,8 @@ select {
 .cookie-switch__track {
   width: 40px;
   height: 22px;
-  background: rgba(26, 24, 23, 0.18);
-  border: 1px solid var(--border, rgba(26, 24, 23, 0.2));
+  background: rgba(14, 14, 14, 0.18);
+  border: 1px solid var(--color-border);
   position: relative;
   transition: background-color 0.2s ease;
 }
@@ -1323,12 +1358,12 @@ select {
   left: 2px;
   width: 16px;
   height: 16px;
-  background: var(--surface, #fcfaf8);
+  background: var(--color-surface);
   transition: transform 0.2s ease;
 }
 
 .cookie-switch input:checked + .cookie-switch__track {
-  background: var(--text, #1a1817);
+  background: var(--color-ink);
 }
 
 .cookie-switch input:checked + .cookie-switch__track::after {
@@ -1347,7 +1382,7 @@ select {
   gap: 0.65rem;
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border, rgba(26, 24, 23, 0.1));
+  border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 768px) {
@@ -1408,6 +1443,13 @@ select {
     width: 50px;
     height: 50px;
   }
+
+  .floating-cookie-btn {
+    right: 4.55rem;
+    bottom: 1.15rem;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1425,55 +1467,4 @@ select {
     flex: 1 1 auto;
     text-align: center;
   }
-  .floating-cookie-btn {
-  position: fixed;
-  right: 5.5rem;
-  bottom: 1.5rem;
-  z-index: 35;
-  height: 44px;
-  padding: 0 1rem;
-  border-radius: 999px;
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  font-family: var(--font-ui);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 8px 24px var(--color-overlay);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  align-self: center;
-  margin-bottom: 6px;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.floating-cookie-btn.is-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.floating-cookie-btn:hover {
-  background-color: var(--color-ink);
-  color: var(--color-surface);
-  border-color: var(--color-ink);
-}
-
-@media (max-width: 768px) {
-  .floating-cookie-btn {
-    right: 4.65rem;
-    bottom: 1rem;
-    height: 40px;
-    padding: 0 0.85rem;
-    font-size: 0.64rem;
-    margin-bottom: 5px;
-  }
-}
 }
