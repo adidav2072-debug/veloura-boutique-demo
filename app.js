@@ -881,12 +881,17 @@ document.addEventListener("DOMContentLoaded", init);
           </div>
         </div>
       </div>
+
+      <button type="button" class="floating-cookie-btn" id="floatingCookieBtn" aria-label="Cookie settings">
+        Cookies
+      </button>
     `;
 
     document.body.insertAdjacentHTML("beforeend", markup);
 
     const banner = document.getElementById("cookieBanner");
     const modal = document.getElementById("cookieModal");
+    const floatingTrigger = document.getElementById("floatingCookieBtn");
     const analyticsToggle = document.getElementById("cookieAnalyticsToggle");
     const marketingToggle = document.getElementById("cookieMarketingToggle");
     const closeModalBtn = document.getElementById("cookieCloseModal");
@@ -895,11 +900,13 @@ document.addEventListener("DOMContentLoaded", init);
     function showBanner() {
       banner.classList.add("is-visible");
       banner.setAttribute("aria-hidden", "false");
+      floatingTrigger.classList.remove("is-visible");
     }
 
     function hideBanner() {
       banner.classList.remove("is-visible");
       banner.setAttribute("aria-hidden", "true");
+      floatingTrigger.classList.add("is-visible");
     }
 
     function openModal() {
@@ -933,6 +940,7 @@ document.addEventListener("DOMContentLoaded", init);
     });
 
     document.getElementById("cookieManageBtn").addEventListener("click", openModal);
+    floatingTrigger.addEventListener("click", openModal);
     closeModalBtn.addEventListener("click", closeModal);
 
     document.getElementById("cookieSavePrefsBtn").addEventListener("click", () => {
@@ -964,6 +972,8 @@ document.addEventListener("DOMContentLoaded", init);
       requestAnimationFrame(() => {
         setTimeout(showBanner, VELOURA_COOKIE_CONFIG.revealDelayMs);
       });
+    } else {
+      floatingTrigger.classList.add("is-visible");
     }
   }
 
